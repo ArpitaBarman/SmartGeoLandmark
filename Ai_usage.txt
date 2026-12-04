@@ -1,0 +1,66 @@
+AI Usage Disclosure for CSE 489 Smart Geo-Tagged Landmarks Midterm Exam
+=========================================================
+
+AI system used:
+- OpenAI ChatGPT, GPT-5.6 Sol Light (free).
+
+User-provided inputs/decisions:
+- The CSE 489 Lab Exam v5 requirement document.
+- The CSE 489 Smart Landmarks API Reference v5.0.0 HTML file.
+- Student ID / candidate API key: 24341212.
+- Requested technology: Kotlin Multiplatform (KMP).
+- Requested map: OpenStreetMap.
+- Requested UI: clean/simple with persistent dark/night toggle.
+- Development environment: Android Studio Rabbit 2.
+
+What the AI produced:
+1. Interpreted the exam requirements and API documentation.
+2. Selected an architecture using a KMP shared network module plus a separate
+   Android application module.
+3. Generated Gradle configuration and dependency/version setup.
+4. Generated the KMP Ktor API client and serializable API models.
+5. Implemented all documented API operations:
+   - get_landmarks
+   - visit_landmark
+   - get_job_status
+   - create_landmark (multipart/form-data)
+   - delete_landmark (form-urlencoded)
+   - restore_landmark (form-urlencoded)
+6. Generated Room entities, DAOs, database, and repository logic.
+7. Designed and implemented the offline single-source-of-truth strategy.
+8. Generated WorkManager-based reliable background visit synchronization and
+   async job polling with retry/backoff.
+9. Generated Fused Location Provider integration and runtime permission flows.
+10. Generated Jetpack Compose screens for Map, Landmarks, Activity, Add/View.
+11. Generated OpenStreetMap/osmdroid integration, Bangladesh map centering,
+    score-based marker coloring, and marker information windows.
+12. Generated score sorting/filtering, image loading, Photo Picker integration,
+    image validation, and multipart upload preparation.
+13. Generated soft-delete and restore user controls.
+14. Generated success/error Snackbar handling.
+15. Generated a persistent light/dark theme using DataStore.
+16. Generated README/documentation and this AI usage disclosure.
+17. Added a JVM target to the shared module so that the network/model layer is
+    genuinely multiplatform rather than an Android-only Kotlin module.
+
+Human/student responsibility:
+- The student supplied the requirements, technology choices, and identifying
+  API key/ID.
+- The student should run, inspect, test, explain, and debug the generated code
+  on the actual faculty API and Android environment.
+- The AI environment did not send student ID 22299355 to the faculty endpoint;
+  therefore acceptance of that value as the live faculty key must be confirmed
+  by running the app. A 403 invalid_or_expired_key means another faculty-issued
+  key must be entered in gradle.properties.
+
+Architecture explanation for oral/viva discussion:
+- Room is the UI's source of truth.
+- Network refresh writes server landmarks to Room.
+- Visits are first written to Room as QUEUED.
+- WorkManager waits for connectivity, calls visit_landmark, saves the job_id,
+  and polls get_job_status in a CoroutineWorker.
+- DONE writes distance to Room; FAILED writes an error; temporary network errors
+  return Result.retry() with exponential backoff.
+- This same WorkManager mechanism handles both offline queued requests and the
+  server's asynchronous visit jobs, matching the requirement that reliable
+  background work survive app restarts and unreliable connectivity.
